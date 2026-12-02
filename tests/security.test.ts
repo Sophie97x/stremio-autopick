@@ -1,3 +1,5 @@
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 import { defaultConfig } from "../src/config/defaults";
 import { safeJsonFetch, validateUpstreamUrl } from "../src/security/safeFetch";
@@ -31,6 +33,34 @@ describe("upstream SSRF protection", () => {
     expect(isUpstreamUrlAllowed("https://evil.torrentio.strem.fun/manifest.json", "torrentio.strem.fun")).toBe(false);
     expect(isUpstreamUrlAllowed("https://torrentio.strem.fun.evil.example/manifest.json", "torrentio.strem.fun")).toBe(false);
     expect(parseAllowedUpstreamHosts("EXAMPLE.COM, example.com").hosts).toEqual(["example.com"]);
+  });
+
+  it("follows a relative redirect within a configured upstream host", async () => {
+    const server = http.createServer((request, response) => {
+      if (request.url === "/start") {
+        response.writeHead(302, { location: "/streams" });
+        response.end();
+        return;
+      }
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ streams: [] }));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      await expect(safeJsonFetch(`http://127.0.0.1:${port}/start`, {
+        allowPrivate: true,
+        allowedHosts: "127.0.0.1",
+      })).resolves.toEqual({ streams: [] });
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("checks the hostname policy before resolving an upstream", async () => {
+    await expect(safeJsonFetch("https://outside.invalid/manifest.json", {
+      allowedHosts: "allowed.invalid",
+    })).rejects.toThrow(/hostname is not allowed/);
   });
 
   it("rejects enabled sources outside the server allowlist", () => {

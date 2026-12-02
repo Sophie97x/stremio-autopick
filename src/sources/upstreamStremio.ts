@@ -33,6 +33,7 @@ export interface UpstreamAdapterOptions {
   timeoutMs?: number;
   maxResponseBytes?: number;
   allowPrivate?: boolean;
+  allowedHosts?: string;
   priority?: number;
 }
 
@@ -64,6 +65,7 @@ export class UpstreamStremioAdapter implements TorrentSourceAdapter {
       timeoutMs: options.timeoutMs ?? 2_500,
       maxResponseBytes: options.maxResponseBytes ?? 1_048_576,
       allowPrivate: options.allowPrivate ?? false,
+      allowedHosts: options.allowedHosts ?? "*",
       priority: this.priority,
     };
   }
@@ -85,6 +87,7 @@ export class UpstreamStremioAdapter implements TorrentSourceAdapter {
         maxResponseBytes: this.options.maxResponseBytes,
         maxRedirects: 2,
         allowPrivate: this.options.allowPrivate,
+        allowedHosts: this.options.allowedHosts,
       }),
     );
     const candidates: StreamCandidate[] = [];
