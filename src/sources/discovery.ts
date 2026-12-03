@@ -56,6 +56,7 @@ export class DiscoveryService {
           timeoutMs: this.env.UPSTREAM_TIMEOUT_MS,
           maxResponseBytes: this.env.UPSTREAM_MAX_RESPONSE_BYTES,
           allowPrivate: this.env.NODE_ENV === "development",
+          allowedHosts: this.env.UPSTREAM_ALLOWED_HOSTS,
         }),
       );
     }

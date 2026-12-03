@@ -27,7 +27,7 @@ No AutoPick account, login, database, debrid service, subscription or API key is
 
 ## Quick start
 
-You need Node.js 20 or newer.
+Use a supported Node.js LTS release, at least 22.12.0.
 
 ```bash
 git clone https://github.com/Sophie97x/stremio-autopick.git
@@ -282,7 +282,7 @@ User-supplied upstream URLs are protected against server-side request forgery:
 - DNS results and redirects are checked again.
 - Private, loopback, link-local, reserved and metadata addresses are blocked in production.
 - Responses must be JSON and stay within time and size limits.
-- Production can restrict upstreams to exact hostnames with no suffix matching.
+- Production can restrict upstreams to exact hostnames with no suffix matching. The same allowlist applies to redirects.
 - Stream requests are capped at 32 in flight and cached for five minutes.
 - One broken source does not break the whole stream request.
 

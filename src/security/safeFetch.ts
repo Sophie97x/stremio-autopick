@@ -2,12 +2,14 @@ import { lookup } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import ipaddr from "ipaddr.js";
+import { isUpstreamUrlAllowed } from "./upstreamPolicy";
 
 export interface SafeFetchOptions {
   timeoutMs?: number;
   maxResponseBytes?: number;
   maxRedirects?: number;
   allowPrivate?: boolean;
+  allowedHosts?: string;
 }
 
 export class SafeFetchError extends Error {
@@ -136,6 +138,9 @@ export async function safeJsonFetch(input: string, options: SafeFetchOptions = {
   let url = validateUpstreamUrl(input, allowPrivate);
 
   for (let redirect = 0; redirect <= maxRedirects; redirect += 1) {
+    if (options.allowedHosts !== undefined && !isUpstreamUrlAllowed(url.href, options.allowedHosts)) {
+      throw new SafeFetchError("Upstream hostname is not allowed on this server");
+    }
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw new SafeFetchError("Upstream request timed out");
     const resolved = await withTimeout(resolveAddress(url, allowPrivate), remaining);
