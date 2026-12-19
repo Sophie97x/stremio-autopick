@@ -236,6 +236,6 @@ if (require.main === module) {
   const env = loadEnv();
   const logger = createLogger(env);
   createApp({ env }).listen(env.PORT, "0.0.0.0", () => {
-    logger.info({ event: "server_started", port: env.PORT }, "AutoPick is ready");
+    logger.info({ event: "server_started" }, "AutoPick is ready");
   });
 }
